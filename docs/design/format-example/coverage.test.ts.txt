@@ -1,0 +1,198 @@
+// Nothing the app draws may be missing from the design page. Reads the
+// source of every app component, follows which ones the page draws (directly,
+// or inside a component it draws), and fails for any component or style class
+// that is neither reached nor on a named list of exceptions.
+//
+// The second half does the same for the lists the app keeps in its code:
+// issue checks, hints, pointers, kinds of drag, things you can select, typing
+// boxes, notices and save words. It cannot see a state that is in none of
+// those lists, such as a new mark drawn while a tool is in hand.
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { CLASSES_NOT_SHOWN, NOT_SHOWN } from "./_design/coverage";
+import { DRAGS, EMPTY_HINTS, ISSUES, NOTICES, POINTERS } from "./_design/EditorWords";
+import { MARKS } from "./_design/OverlayMarks";
+import { MOVING_MARKS, PLACING_MARKS, SELECTED_MARKS } from "./_design/WorkMarks";
+
+const SRC = path.join(process.cwd(), "src");
+const PAGE = path.join("app", "dev", "design");
+
+const tsx = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter(
+  (f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"),
+);
+const read = (f: string) =>
+  readFileSync(path.join(SRC, f), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+
+// Every string inside a className, whole or built from a template. A name
+// built from a value ("save-indicator-${state}") is kept up to the value.
+function classesIn(code: string): string[] {
+  const found: string[] = [];
+  const add = (text: string) => found.push(...text.split(/\s+/).filter((c) => /^[a-z][\w-]*$/.test(c)));
+  for (const m of code.matchAll(/className=(?:"([^"]*)"|\{)/g)) {
+    if (m[1] !== undefined) {
+      add(m[1]);
+      continue;
+    }
+    let depth = 1;
+    let end = m.index + m[0].length;
+    const start = end;
+    while (depth > 0) {
+      if (code[end] === "{") depth++;
+      if (code[end] === "}") depth--;
+      end++;
+    }
+    const value = code.slice(start, end - 1);
+    // Text in quotes that is compared with something is not a class.
+    for (const s of value.replace(/[=!]==\s*"[^"]*"/g, "").matchAll(/"([^"]*)"/g)) add(s[1]);
+    for (const t of value.matchAll(/`([^`]*)`/g)) add(t[1].replace(/\$\{[^}]*\}/g, " "));
+  }
+  return found;
+}
+
+interface Part {
+  file: string;
+  code: string;
+}
+
+// Each top-level component of a file, with its own code.
+function componentsIn(file: string): [string, Part][] {
+  const code = read(file);
+  const starts = [...code.matchAll(/^(?:export )?(?:default )?(?:async )?(?:function|const) (\w+)/gm)];
+  return starts
+    .map((m, i): [string, Part] => [m[1], { file, code: code.slice(m.index, starts[i + 1]?.index) }])
+    .filter(([name, part]) => /^[A-Z]/.test(name) && /<[a-zA-Z>]/.test(part.code) && /\breturn\b|=>/.test(part.code));
+}
+
+const app = new Map(tsx.filter((f) => !f.startsWith(PAGE)).flatMap(componentsIn));
+const pageCode = tsx.filter((f) => f.startsWith(PAGE)).map(read).join("\n");
+
+const drawnIn = (code: string) => [...code.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]).filter((n) => app.has(n));
+
+const shown = new Set<string>();
+const queue = drawnIn(pageCode);
+// A list of icons or tools is drawn as <Icon />, so naming one counts for the
+// file whose component is shown.
+while (queue.length > 0) {
+  const name = queue.pop()!;
+  if (shown.has(name)) continue;
+  shown.add(name);
+  const part = app.get(name)!;
+  queue.push(...drawnIn(part.code));
+  if (/<Icon\b/.test(part.code)) {
+    queue.push(...[...read(part.file).matchAll(/\bIcon: (\w+)/g)].map((m) => m[1]).filter((n) => app.has(n)));
+  }
+}
+
+const shownClasses = new Set([
+  ...classesIn(pageCode),
+  ...[...shown].flatMap((name) => classesIn(app.get(name)!.code)),
+]);
+
+describe("everything the app draws is on the design page", () => {
+  it("reads the app's components and classes", () => {
+    expect(app.size).toBeGreaterThan(60);
+    expect(shown.has("LengthField")).toBe(true);
+    expect(shown.has("WallIcon")).toBe(true);
+    expect(shownClasses.has("lint-issue")).toBe(true);
+  });
+
+  it("shows every component, or says why not", () => {
+    const excused = new Set(NOT_SHOWN.map(([name]) => name));
+    expect([...app.keys()].filter((name) => !shown.has(name) && !excused.has(name))).toEqual([]);
+  });
+
+  it("shows every style class, or says why not", () => {
+    const excused = new Set(CLASSES_NOT_SHOWN.map(([name]) => name));
+    const used = new Set(tsx.filter((f) => !f.startsWith(PAGE)).flatMap((f) => classesIn(read(f))));
+    expect([...used].filter((c) => !shownClasses.has(c) && !excused.has(c))).toEqual([]);
+  });
+
+  it("has no exception that is out of date, and a reason for each", () => {
+    for (const [name, file, reason] of NOT_SHOWN) {
+      expect(app.get(name)?.file, name).toBe(path.relative("src", file));
+      expect(shown.has(name), `${name} is shown now`).toBe(false);
+      expect(reason.length).toBeGreaterThan(20);
+    }
+    for (const [name, reason] of CLASSES_NOT_SHOWN) {
+      expect(shownClasses.has(name), `${name} is shown now`).toBe(false);
+      expect(reason.length).toBeGreaterThan(20);
+    }
+  });
+});
+
+// The quoted words in one stretch of a source file, from one marker to the
+// next. Fails when a marker is gone, so a renamed list cannot pass unread.
+function stretch(file: string, from: string, to: string): string {
+  const code = read(file);
+  const start = code.indexOf(from);
+  const end = code.indexOf(to, start + from.length);
+  if (start < 0 || end < 0) throw new Error(`${file} no longer has ${from}`);
+  return code.slice(start, end);
+}
+const all = (code: string, re: RegExp) => [...new Set([...code.matchAll(re)].map((m) => m[1]))].sort();
+const sorted = (list: string[]) => [...new Set(list)].sort();
+
+const CANVAS = "app/components/Canvas.tsx";
+const marks = [...MARKS, ...SELECTED_MARKS, ...MOVING_MARKS, ...PLACING_MARKS];
+
+describe("the lists the app keeps in its code are on the design page", () => {
+  it("issue checks", () => {
+    const rules = all(read("core/lint/lint.ts"), /\brule: "([^"]+)"/g);
+    expect(rules.length).toBeGreaterThan(9);
+    expect(sorted(ISSUES.map(([, rule]) => rule))).toEqual(rules);
+  });
+
+  it("hints on an empty floor", () => {
+    const hints = all(stretch("editor/emptyHint.ts", "const HINTS", "};"), /: "([^"]+)"/g);
+    expect(hints.length).toBeGreaterThan(10);
+    expect(sorted(EMPTY_HINTS.map(([, words]) => words))).toEqual(hints);
+  });
+
+  it("pointers", () => {
+    const inCode = tsx
+      .filter((f) => !f.startsWith(PAGE))
+      .flatMap((f) => [...read(f).matchAll(/\bcursor:\s*([^,}]+)/g)])
+      .flatMap((m) => [...m[1].replace(/[=!]==\s*"[^"]*"/g, "").matchAll(/"([^"]+)"/g)].map((q) => q[1]));
+    const css = readFileSync(path.join(SRC, "app/globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const used = sorted([...inCode, ...all(css, /\bcursor:\s*([\w-]+)/g)]);
+    expect(used).toContain("crosshair");
+    expect(sorted(POINTERS.map(([name]) => name))).toEqual(used);
+  });
+
+  it("kinds of drag, each with a mark unless nothing is drawn for it", () => {
+    const kinds = all(stretch(CANVAS, "type DragState =", "\n  | null;"), /\bkind: "([^"]+)"/g);
+    expect(kinds.length).toBeGreaterThan(7);
+    expect(sorted(DRAGS.map(([kind]) => kind))).toEqual(kinds);
+    const drawn = sorted(marks.flatMap((m) => m.drag ?? []));
+    expect(kinds.filter((k) => !drawn.includes(k))).toEqual(["pan", "underlay"]);
+  });
+
+  it("things that can be selected, each with its selected look", () => {
+    const kinds = all(stretch("editor/store.ts", "export type SelectionKind", "export interface WallPatch"), /(?:\| |kind: )"(\w+)"/g);
+    expect(kinds).toContain("autodim");
+    expect(kinds).toContain("wall");
+    const real = kinds.filter((k) => !["left", "right", "interior", "exterior"].includes(k));
+    expect(sorted(marks.flatMap((m) => m.selected ?? []))).toEqual(real);
+  });
+
+  it("typing boxes on the drawing", () => {
+    const boxes = all(read(CANVAS), /className="typed-length-input[^"]*"[\s\S]*?aria-label="([^"]+)"/g);
+    expect(boxes.length).toBeGreaterThan(4);
+    expect(boxes.filter((b) => !pageCode.includes(`aria-label="${b}"`) && !pageCode.includes(`typed("${b}"`))).toEqual([]);
+  });
+
+  it("notices written out in the editor's store", () => {
+    const words = all(read("editor/store.ts"), /\bmessage(?:: | = )"([^"]+)"/g);
+    expect(words.length).toBeGreaterThan(2);
+    expect(words.filter((w) => !NOTICES.some(([shown]) => shown === w))).toEqual([]);
+  });
+
+  it("save words", () => {
+    const words = all(stretch("app/components/TopBar.tsx", "function saveIndicatorText", "\n}"), /return "([^"]+)"/g);
+    expect(words).toContain("Saving...");
+    expect(words.filter((w) => !pageCode.includes(`>${w}<`))).toEqual([]);
+  });
+});

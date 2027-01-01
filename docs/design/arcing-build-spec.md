@@ -1,14 +1,14 @@
 # Arcing design page build spec
 
-Repo `arcing`, branch from `main` (`a43c5ab`). Read first: `AGENTS.md` (this Next.js differs from older ones). In the EA repo, `/Users/drewhenderson/Documents/Programming/EA/projects/design-packets/`:
-`README.md` (the 23 sections), `basic-controls.md`, `audits/arcing-audit.md` (every fact and line), `arcing-names.csv` (all seven ruled keep by Drew, 2026-12-31).
-Working example of the approved format, for structure only, not looks: `/Users/drewhenderson/Documents/Programming/madori/madori-design-page/src/app/dev/design/` (read only).
+Repo `arcing`. Read first: `AGENTS.md` (this Next.js differs from older ones), then these, all in `docs/design/` on this branch:
+`README.md` (the 23 sections), `basic-controls.md`, `arcing-audit.md` (every fact and line), `arcing-names.csv` (all seven ruled keep by Drew, 2026-12-31).
+Working example of the approved format, for structure only, not looks: `docs/design/format-example/` (another app's page, saved as text files). Delete that folder when the page is done.
 
 ## Outcome
 `/dev/design` shows the 23 sections for Arcing: what each piece is, when to use it, what it looks like in every state. It shows the app as it is today, faults included, and says so.
 
 ## Limits
-- Change nothing outside `src/app/dev/design/` and `docs/design/`. Copy the audit and the names table into `docs/design/`. No change to a screen, component, stylesheet, `src/proxy.ts` or the live app; the rulings are built later by an Arcing session.
+- Change nothing outside `src/app/dev/design/` and `docs/design/`. No change to a screen, component, stylesheet, `src/proxy.ts` or the live app; the rulings are built later by an Arcing session.
 - Developer copy only: the page calls `notFound()` when `NODE_ENV` is `production`, with a test. It stays behind the app's sign-in.
 - The app's real components and classes, never a drawn copy. If a piece cannot be shown, list it with the reason.
 - The sample is `piperRomansDoc()`, the only sample passage the app allows. Any sample that shows passage text shows the ESV notice beside it. Where verse pills need verses, add them to a copy of that document.

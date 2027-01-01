@@ -1,0 +1,57 @@
+"use client";
+
+import type { MouseEvent } from "react";
+import { ComponentSections } from "./Components";
+import { LayoutSections } from "./Layout";
+import { ProductSections } from "./Product";
+import { DESIGN_GROUPS } from "./sections";
+import "./store";
+import { StyleSections } from "./Styles";
+import { SystemSections } from "./System";
+import { Contents } from "./ui";
+
+const GROUPS = [ProductSections, StyleSections, ComponentSections, LayoutSections, SystemSections];
+
+// Keeps the reader on this page: a link inside a sample shows its looks but
+// goes nowhere. Picking an issue would change what other samples show.
+function stayHere(e: MouseEvent) {
+  const target = e.target as Element;
+  const link = target.closest("a[href]");
+  if (link && !link.getAttribute("href")!.startsWith("#section-")) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  if (target.closest(".lint-issue")) e.stopPropagation();
+}
+
+export default function DesignPage() {
+  return (
+    <div className="dp-page">
+      <div className="dp-inner">
+        <header className="dp-head">
+          <h1>Madori design page</h1>
+          <p>
+            What is our standard button, panel or color, when do we use it, and what does it look like? The answers are here,
+            drawn with the app&apos;s own components and styles. Some samples are copies, listed in section 19. It shows Madori
+            as it is today, faults included. Nothing has been fixed or merged for this page. The house and the names are made
+            up. It opens only on a developer copy.
+          </p>
+        </header>
+        <div className="dp-columns" onClickCapture={stayHere}>
+          <Contents />
+          <main className="dp-main">
+            {DESIGN_GROUPS.map((g, i) => {
+              const Sections = GROUPS[i];
+              return (
+                <div className="dp-group" key={g.title} data-design-group={g.title}>
+                  <h2 className="dp-group-title">{g.title}</h2>
+                  <Sections />
+                </div>
+              );
+            })}
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+}
