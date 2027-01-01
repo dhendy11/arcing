@@ -21,6 +21,11 @@
 /* One box per sample, so every sample in a section starts on one left edge.
    It scrolls inside itself, never the page. */
 .dz-sample { border: 1px solid var(--rule); padding: 16px 24px; margin: 0 0 12px; max-width: 100%; overflow-x: auto; }
+/* Arcing is not for a phone. In a narrow window the screen-wide pieces keep the
+   width they need and the box scrolls, so nothing here looks squashed. */
+@media (max-width: 1023px) {
+  .dz-wide > * { min-width: 960px; }
+}
 /* For pieces that bring their own 24px side padding. */
 .dz-flush { padding-left: 0; padding-right: 0; }
 .dz-inset { padding: 0 24px; }

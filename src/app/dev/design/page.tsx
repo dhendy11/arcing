@@ -4,7 +4,7 @@ import DesignPage from "./_design/DesignPage";
 import "./design.css";
 
 export const metadata: Metadata = {
-  title: "arcing design page",
+  title: "Arcing design page",
   robots: { index: false, follow: false },
 };
 

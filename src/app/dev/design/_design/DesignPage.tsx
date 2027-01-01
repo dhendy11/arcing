@@ -28,7 +28,7 @@ export default function DesignPage() {
     <OpenContext.Provider value={{ open, show }}>
       <div className="dz-page" onClickCapture={stayHere}>
         <header>
-          <h1>arcing design page</h1>
+          <h1>Arcing design page</h1>
           <p>
             What each piece of the app is, when to use it and how it looks in each state, drawn with the app&apos;s own
             components and styles. It shows the app as it is today, faults included. Nothing has been fixed or merged for

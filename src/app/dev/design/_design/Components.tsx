@@ -137,7 +137,7 @@ const CONTROL_SAMPLES: Record<ControlNumber, ReactNode> = {
     </>
   ),
   2: (
-    <Sample label="Rejoin bar">
+    <Sample label="Rejoin bar" wide>
       <div className="split-screen">
         <ol className="propositions">
           <li>
@@ -155,7 +155,7 @@ const CONTROL_SAMPLES: Record<ControlNumber, ReactNode> = {
     </Sample>
   ),
   8: (
-    <Sample label="Summarize field. Sign in and the new arc sheet carry two more copies">
+    <Sample label="Summarize field. Sign in and the new arc sheet carry two more copies" wide>
       <div className="summarize-screen">
         <input aria-label="Sample text field" />
       </div>
@@ -204,17 +204,17 @@ const CONTROL_SAMPLES: Record<ControlNumber, ReactNode> = {
     </Sample>
   ),
   37: (
-    <Sample label="Screen tabs. Fetch and Paste in the sheet are a second copy" flush>
+    <Sample label="Screen tabs. Fetch and Paste in the sheet are a second copy" wide flush>
       <Frame />
     </Sample>
   ),
   38: (
-    <Sample label="Bar on a new passage: Summarize, Undo and Redo switched off" flush>
+    <Sample label="Bar on a new passage: Summarize, Undo and Redo switched off" wide flush>
       <Frame history={false} summarize={false} />
     </Sample>
   ),
   39: (
-    <Sample label="Back to the list">
+    <Sample label="Back to the list" wide>
       <div className="bar">
         <button type="button">Series</button>
         <span className="frame-reference">Romans 12:1-2</span>
@@ -235,7 +235,7 @@ const CONTROL_SAMPLES: Record<ControlNumber, ReactNode> = {
   ),
   48: (
     <>
-      <Sample label="Rules panel">
+      <Sample label="Rules panel" wide>
         <div className="split-screen">
           <aside className="rules">
             <h2>Piper on splitting</h2>
@@ -302,7 +302,7 @@ function RelateBody() {
   return (
     <OneOpen kind="relate" section={13}>
       <Picker name="Relate states" options={RELATE_STATES} value={state} onChange={setState} />
-      <Sample label="Relate" flush stage passage>
+      <Sample label="Relate" wide flush stage passage>
         <div className="dz-inset">
           <Relate key={state} state={state} />
         </div>
@@ -316,7 +316,7 @@ function SummarizeBody() {
   return (
     <OneOpen kind="summarize" section={13}>
       <Picker name="Summarize states" options={SUMMARIZE_STATES} value={state} onChange={setState} />
-      <Sample label="Summarize. The app itself shows no ESV notice here, which is a fault" flush stage passage>
+      <Sample label="Summarize. The app itself shows no ESV notice here, which is a fault" wide flush stage passage>
         <div className="dz-inset">
           <Summarize key={state} state={state} />
         </div>
@@ -407,7 +407,7 @@ export function Components() {
             </div>
           </div>
         </Sample>
-        <Sample label="Current row, and rows that do not fit, while relabelling">
+        <Sample label="Current row, and rows that do not fit, while relabelling" wide>
           <Palette doc={ROOTED} units={[]} relabelArcId="a2" currentCode="AcPur" onPick={nothing} />
         </Sample>
         <ClosedTable
@@ -423,13 +423,13 @@ export function Components() {
           Questions are asked before arcs come apart or written text is lost. Today nothing behind a question is dimmed or
           blocked.
         </p>
-        <Sample label="Saved somewhere else" flush>
+        <Sample label="Saved somewhere else" wide flush>
           <Frame conflictDoc={ROOTED} saveState="conflict" />
         </Sample>
-        <Sample label="Unsaved changes found on this device" flush>
+        <Sample label="Unsaved changes found on this device" wide flush>
           <Frame mirrored={ROOTED} />
         </Sample>
-        <Sample label="Question before a split takes arcs apart" stage passage>
+        <Sample label="Question before a split takes arcs apart" wide stage passage>
           <SplitQuestion />
         </Sample>
         <p className="dz-label">Question before Dissolve</p>
@@ -502,15 +502,15 @@ export function Components() {
             <PickableArc />
           </div>
         </Sample>
-        <Sample label="Split, with verse numbers" stage passage>
+        <Sample label="Split, with verse numbers" wide stage passage>
           <Split />
         </Sample>
         <RelateBody />
         <SummarizeBody />
-        <Sample label="Palette, nothing selected">
+        <Sample label="Palette, nothing selected" wide>
           <Palette doc={APART} units={[]} onPick={nothing} />
         </Sample>
-        <Sample label="Palette, two neighbours selected">
+        <Sample label="Palette, two neighbours selected" wide>
           <Palette
             doc={APART}
             units={[

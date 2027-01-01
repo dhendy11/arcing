@@ -55,6 +55,7 @@ const FAULTS: string[][] = [
   ["Sign in again is asked for, with no way to do it there", "New arc sheet"],
   ["Field and button borders are faint", "Everywhere"],
   ["One style class nobody uses", "Stylesheet"],
+  ["A long relationship name, such as Ac/Pur, runs into the line of its own arc", "src/core/layout.ts, labelX; src/components/ArcSvg.tsx"],
 ];
 
 const CHECKED: string[][] = [

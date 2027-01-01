@@ -59,7 +59,7 @@ export function Layout() {
             </div>
           </div>
         </Sample>
-        <Sample label="Open passage: bar, screen body, then the notice" flush stage>
+        <Sample label="Open passage: bar, screen body, then the notice" wide flush stage>
           <Frame showNotice>
             <Split />
           </Frame>

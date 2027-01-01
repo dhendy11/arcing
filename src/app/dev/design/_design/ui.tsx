@@ -28,6 +28,7 @@ export function Sample({
   stage = false,
   passage = false,
   look = false,
+  wide = false,
   height,
 }: {
   label: string;
@@ -37,9 +38,11 @@ export function Sample({
   passage?: boolean;
   /** For looking only: the real component, switched off with inert. */
   look?: boolean;
+  /** A screen-wide piece: in a narrow window it keeps its width and scrolls. */
+  wide?: boolean;
   height?: number;
 }) {
-  const classes = ["dz-sample", flush ? "dz-flush" : "", stage ? "dz-stage" : ""].filter(Boolean).join(" ");
+  const classes = ["dz-sample", flush ? "dz-flush" : "", stage ? "dz-stage" : "", wide ? "dz-wide" : ""].filter(Boolean).join(" ");
   return (
     <>
       <p className="dz-label">
