@@ -1,0 +1,46 @@
+/* The design page's own rules. Every class starts with dz-. They place and
+   label things; a control's look comes only from globals.css. */
+
+.dz-page { max-width: 1440px; margin: 0 auto; padding: 24px 24px 80px; }
+.dz-page p, .dz-list { max-width: 72ch; }
+
+.dz-toc-column { display: none; }
+.dz-toc ol { list-style: none; margin: 0; padding: 0; }
+.dz-toc a { display: block; padding: 3px 0; color: inherit; font-size: 14px; line-height: 1.4; }
+.dz-toc strong { display: block; margin-top: 10px; font-size: 13px; }
+.dz-main { min-width: 0; }
+@media (min-width: 1024px) {
+  .dz-columns { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .dz-toc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+  .dz-toc-column { display: block; }
+  .dz-toc-top { display: none; }
+}
+
+.dz-section { margin-bottom: 48px; scroll-margin-top: 16px; }
+
+/* One box per sample, so every sample in a section starts on one left edge.
+   It scrolls inside itself, never the page. */
+.dz-sample { border: 1px solid var(--rule); padding: 16px 24px; margin: 0 0 12px; max-width: 100%; overflow-x: auto; }
+/* For pieces that bring their own 24px side padding. */
+.dz-flush { padding-left: 0; padding-right: 0; }
+.dz-inset { padding: 0 24px; }
+/* A transform makes this box the window for a fixed dialog inside it. */
+.dz-stage { position: relative; transform: translate(0, 0); }
+.dz-measure { max-width: 720px; }
+.dz-line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.dz-label { font-size: 13px; margin: 16px 0 4px; }
+.dz-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.dz-pick { padding: 0 12px; font-size: 14px; }
+.dz-pick[aria-pressed="true"] { text-decoration: underline; font-weight: 600; }
+
+.dz-closed { border: 1px solid var(--rule); margin: 0 0 12px; }
+.dz-closed > summary { cursor: pointer; padding: 11px 14px; min-height: 44px; }
+.dz-closed > div { padding: 0 14px 14px; }
+.dz-scroll { overflow-x: auto; max-width: 100%; margin-bottom: 12px; }
+.dz-table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.dz-table th, .dz-table td { text-align: left; vertical-align: top; font-weight: 400; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule); }
+.dz-table thead th { font-weight: 600; }
+
+.dz-swatch { display: inline-block; width: 44px; height: 28px; border: 1px solid var(--rule); }
+.dz-bar { display: inline-block; height: 12px; background: var(--ink); }
+.dz-square { display: inline-block; width: 64px; height: 44px; border: 1px solid var(--ink); }
